@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* حالت روز (Light Mode) */
+:root {
+  --bg-main: #F8F8F7;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1F0EE;
+  --border-subtle: #E4E2DD;
+
+  --brand-primary: #EA580C;       /* نارنجی سوخته / مسی پخته */
+  --brand-primary-hover: #C2410C;
+  --brand-accent: #D97706;        /* کهربایی */
+
+  --text-primary: #141210;
+  --text-secondary: #6B6661;
+
+  --seat-available: #E4E2DD;
+  --seat-selected: #10B981;
+  --seat-vip: #D97706;
+  --seat-locked: #EA580C;
+  --seat-sold: #D4D1CB;
+}
+
+/* حالت شب (Dark Mode - پیش‌فرض) */
+.dark {
+  --bg-main: #09090B;
+  --bg-surface: #121215;
+  --bg-elevated: #1B1B20;
+  --border-subtle: #27272D;
+
+  --brand-primary: #F97316;       /* نارنجی گرم */
+  --brand-primary-hover: #EA580C;
+  --brand-accent: #F59E0B;        /* کهربایی */
+
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+
+  --seat-available: #27272D;
+  --seat-selected: #10B981;
+  --seat-vip: #F59E0B;
+  --seat-locked: #F97316;
+  --seat-sold: #18181B;
+}
+
+@theme inline {
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg-main: var(--bg-main);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-border-subtle: var(--border-subtle);
+
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-accent: var(--brand-accent);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+
+  --color-seat-available: var(--seat-available);
+  --color-seat-selected: var(--seat-selected);
+  --color-seat-vip: var(--seat-vip);
+  --color-seat-locked: var(--seat-locked);
+  --color-seat-sold: var(--seat-sold);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}

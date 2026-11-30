@@ -1,0 +1,25 @@
+import { Route, Routes } from "react-router-dom";
+import { MainLayout } from "@/components/layout/MainLayout";
+import { HomePage } from "@/pages/HomePage";
+
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <h1 className="text-2xl font-bold text-text-primary">{title}</h1>
+      <p className="mt-2 text-sm text-text-secondary">در مرحله بعد پیاده‌سازی می‌شود.</p>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/movies" element={<PlaceholderPage title="لیست فیلم‌ها" />} />
+        <Route path="/cinemas" element={<PlaceholderPage title="لیست سینماها" />} />
+        <Route path="/login" element={<PlaceholderPage title="ورود و ثبت‌نام" />} />
+      </Route>
+    </Routes>
+  );
+}
