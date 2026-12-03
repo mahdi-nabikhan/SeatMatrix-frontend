@@ -1,5 +1,5 @@
 const API_PROTOCOL = import.meta.env.VITE_API_PROTOCOL || "http";
-const API_BASE_DOMAIN = import.meta.env.VITE_API_BASE_DOMAIN || "lvh.me:8000";
+const API_BASE_DOMAIN = import.meta.env.VITE_API_BASE_DOMAIN || "lvh.me:8088";
 
 export function getTenantSubdomain(): string | null {
   const hostname = window.location.hostname;

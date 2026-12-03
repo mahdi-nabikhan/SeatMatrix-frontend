@@ -1,6 +1,8 @@
 import { Route, Routes } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { HomePage } from "@/pages/HomePage";
+import { LoginPage } from "@/pages/LoginPage";
+import { RegisterPage } from "@/pages/RegisterPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -18,7 +20,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/movies" element={<PlaceholderPage title="لیست فیلم‌ها" />} />
         <Route path="/cinemas" element={<PlaceholderPage title="لیست سینماها" />} />
-        <Route path="/login" element={<PlaceholderPage title="ورود و ثبت‌نام" />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
       </Route>
     </Routes>
   );
