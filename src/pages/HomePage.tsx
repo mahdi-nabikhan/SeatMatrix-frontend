@@ -1,72 +1,145 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Armchair, Clock, Search, ShieldCheck, Sparkles, Star, Ticket } from "lucide-react";
+import {
+  Armchair,
+  ArrowRight,
+  Clock,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
-
-const SAMPLE_MOVIES = [
-  { id: 1, title: "اوپنهایمر", genre: "درام / تاریخی", duration: "۱۸۰ دقیقه", rating: "8.4" },
-  { id: 2, title: "تل‌ماسه: بخش دوم", genre: "علمی-تخیلی", duration: "۱۶۶ دقیقه", rating: "8.6" },
-  { id: 3, title: "میان‌ستاره‌ای", genre: "علمی-تخیلی / ماجراجویی", duration: "۱۶۹ دقیقه", rating: "8.7" },
-  { id: 4, title: "شوالیه تاریکی", genre: "اکشن / جنایی", duration: "۱۵۲ دقیقه", rating: "9.0" },
-];
+import { PortalCinemasSection } from "@/features/cinemas/components/PortalCinemasSection";
+import { CinemaBranchesSection } from "@/features/operations/components/CinemaBranchesSection";
+import { getPortalUrl, getTenantSubdomain, isTenantDomain } from "@/lib/tenant";
 
 export function HomePage() {
+  const isTenant = isTenantDomain();
+  const subdomain = getTenantSubdomain();
+
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
 
-  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+  const handleTenantSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!query.trim()) return;
     navigate(`/movies?q=${encodeURIComponent(query.trim())}`);
   };
 
+  // حالت ۲: داخل ساب‌دامین یک سینما (مثلاً test.lvh.me:3000)
+  if (isTenant && subdomain) {
+    return (
+      <div className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 left-1/2 h-96 w-[46rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl"
+        />
+
+        <section className="relative mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-surface/90 px-3.5 py-1.5 text-xs font-medium text-text-secondary">
+              <Sparkles className="h-3.5 w-3.5 text-accent" />
+              <span>پنل اختصاصی سینما</span>
+              <span dir="ltr" className="font-bold text-primary">
+                {subdomain}
+              </span>
+            </div>
+
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-text-primary sm:text-5xl">
+              خوش اومدی به
+              <span className="text-primary"> سینمای {subdomain}</span>
+            </h1>
+
+            <p className="mt-4 text-sm leading-7 text-text-secondary sm:text-base">
+              فیلم مورد نظرت رو انتخاب کن، صندلی دلخواهت رو روی نقشه زنده بردار و آنلاین بلیت بگیر.
+            </p>
+
+            <form
+              onSubmit={handleTenantSearch}
+              className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-border-subtle bg-bg-surface p-2 shadow-2xl shadow-black/10 dark:shadow-black/40 focus-within:border-primary/70"
+            >
+              <Search className="mr-2 h-5 w-5 shrink-0 text-text-secondary" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="جستجوی فیلم در این سینما..."
+                className="w-full bg-transparent text-sm text-text-primary placeholder:text-text-secondary focus:outline-none"
+              />
+              <Button type="submit" size="md">
+                جستجو
+              </Button>
+            </form>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link to="/movies">
+                <Button size="sm">
+                  <Ticket className="h-4 w-4" />
+                  <span>مشاهده فیلم‌های در حال اکران</span>
+                </Button>
+              </Link>
+
+              <a href={getPortalUrl()}>
+                <Button variant="ghost" size="sm">
+                  <ArrowRight className="h-4 w-4" />
+                  <span>تغییر سینما (بازگشت به پورتال)</span>
+                </Button>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* لیست شعبه‌های همین سینما */}
+        <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+          <CinemaBranchesSection schemaName={subdomain} />
+        </div>
+      </div>
+    );
+  }
+
+  // حالت ۱: دامنه اصلی پورتال (lvh.me:3000)
   return (
     <div className="relative overflow-hidden">
-      {/* Ambient Cinema Glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-28 left-1/2 h-96 w-[46rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl"
       />
 
-      {/* Hero */}
       <section className="relative mx-auto max-w-7xl px-4 pb-14 pt-14 sm:px-6 lg:px-8 lg:pt-20">
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-surface/90 px-3.5 py-1.5 text-xs font-medium text-text-secondary">
             <Sparkles className="h-3.5 w-3.5 text-accent" />
-            <span>انتخاب زنده صندلی با قفل لحظه‌ای و پرداخت آنلاین</span>
+            <span>پلتفرم یکپارچه رزرو بلیت و مدیریت سینماها</span>
           </div>
 
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-text-primary sm:text-5xl">
-            بلیت سینمای خودت رو
+            سینمای مورد نظرت رو انتخاب کن و
             <span className="text-primary"> در چند ثانیه </span>
-            رزرو کن
+            بلیت بگیر
           </h1>
 
           <p className="mt-4 text-sm leading-7 text-text-secondary sm:text-base">
-            از بین فیلم‌های در حال اکران و سالن‌های استاندارد و VIP، بهترین صندلی رو
-            مستقیماً روی نقشه زنده انتخاب کن.
+            روی هر سینما کلیک کن تا مستقیم وارد فضای اختصاصی، لیست فیلم‌ها و نقشه زنده صندلی‌های همون سینما بشی.
           </p>
 
-          {/* Search Bar */}
-          <form
-            onSubmit={handleSearch}
-            className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-border-subtle bg-bg-surface p-2 shadow-2xl shadow-black/10 dark:shadow-black/40 focus-within:border-primary/70"
-          >
+          <div className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-border-subtle bg-bg-surface p-2 shadow-2xl shadow-black/10 dark:shadow-black/40 focus-within:border-primary/70">
             <Search className="mr-2 h-5 w-5 shrink-0 text-text-secondary" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="جستجوی نام فیلم، ژانر یا سینما..."
+              placeholder="جستجوی نام سینما (مثلاً آزادی، کوروش...)"
               className="w-full bg-transparent text-sm text-text-primary placeholder:text-text-secondary focus:outline-none"
             />
-            <Button type="submit" size="md">
-              جستجو
-            </Button>
-          </form>
+            {query && (
+              <Button variant="ghost" size="sm" onClick={() => setQuery("")}>
+                پاک کردن
+              </Button>
+            )}
+          </div>
         </div>
 
-        {/* Highlights */}
         <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-bg-surface/70 p-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
@@ -100,53 +173,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Now Showing Preview */}
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Ticket className="h-5 w-5 text-primary" />
-            <h2 className="text-xl font-bold text-text-primary">در حال اکران</h2>
-          </div>
-          <Link to="/movies" className="text-xs font-medium text-primary hover:underline">
-            مشاهده همه فیلم‌ها ←
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {SAMPLE_MOVIES.map((movie) => (
-            <div
-              key={movie.id}
-              className="group overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface transition-all hover:-translate-y-1 hover:border-primary/50"
-            >
-              <div className="relative flex aspect-[2/3] w-full flex-col justify-between bg-gradient-to-br from-bg-elevated via-bg-surface to-primary/20 p-4">
-                <div className="flex justify-end">
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-bg-main/80 px-2 py-1 text-xs font-bold text-accent backdrop-blur-sm tabular-nums">
-                    <Star className="h-3.5 w-3.5 fill-accent text-accent" />
-                    {movie.rating}
-                  </span>
-                </div>
-                <div>
-                  <span className="inline-block rounded-md bg-primary/90 px-2 py-0.5 text-[11px] font-medium text-white">
-                    {movie.genre}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-4">
-                <h3 className="font-bold text-text-primary transition-colors group-hover:text-primary">
-                  {movie.title}
-                </h3>
-                <p className="mt-1 text-xs text-text-secondary tabular-nums">{movie.duration}</p>
-                <Link to="/movies" className="mt-4 block">
-                  <Button variant="secondary" size="sm" className="w-full">
-                    انتخاب سانس و بلیت
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PortalCinemasSection searchQuery={query} />
     </div>
   );
 }

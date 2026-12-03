@@ -1,0 +1,57 @@
+import { MapPin } from "lucide-react";
+import { useBranches } from "../hooks";
+import { BranchCard } from "./BranchCard";
+
+interface CinemaBranchesSectionProps {
+  schemaName?: string;
+}
+
+export function CinemaBranchesSection({ schemaName }: CinemaBranchesSectionProps) {
+  const canFetch = Boolean(schemaName && schemaName !== "public");
+  const { data: branches, isLoading, isError } = useBranches(schemaName, canFetch);
+
+  return (
+    <section className="mt-10">
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <MapPin className="h-5 w-5 text-primary" />
+          <h2 className="text-lg font-extrabold text-text-primary">شعبه‌های این سینما</h2>
+          {!isLoading && !isError && branches && (
+            <span className="rounded-full bg-bg-surface px-2.5 py-0.5 text-xs text-text-secondary tabular-nums">
+              {branches.length}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-64 animate-pulse rounded-2xl border border-border-subtle bg-bg-surface"
+            />
+          ))}
+        </div>
+      ) : isError ? (
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center text-xs text-red-400">
+          خطا در دریافت لیست شعبه‌ها. مطمئن شوید دامنه{" "}
+          <span dir="ltr" className="font-bold">
+            {schemaName}.lvh.me
+          </span>{" "}
+          در جدول CinemaDomain ثبت شده و CORS آن باز است.
+        </div>
+      ) : !branches || branches.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border-subtle bg-bg-surface/60 px-6 py-12 text-center text-xs text-text-secondary">
+          هنوز شعبه‌ای برای این سینما ثبت نشده است.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {branches.map((branch) => (
+            <BranchCard key={branch.id} branch={branch} schemaName={schemaName} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

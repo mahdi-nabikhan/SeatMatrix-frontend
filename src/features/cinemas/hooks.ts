@@ -1,0 +1,34 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/errors";
+import { cinemaApi } from "./api";
+import { cinemaKeys } from "./keys";
+
+export function useCinemas() {
+  return useQuery({
+    queryKey: cinemaKeys.list(),
+    queryFn: cinemaApi.list,
+    staleTime: 1000 * 60 * 2,
+  });
+}
+
+export function useCinemaDetail(id?: string) {
+  return useQuery({
+    queryKey: cinemaKeys.detail(id ?? ""),
+    queryFn: () => cinemaApi.detail(id!),
+    enabled: Boolean(id),
+  });
+}
+
+export function useRegisterCinema() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: cinemaApi.register,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: cinemaKeys.list() });
+      toast.success("سینما و حساب مدیر با موفقیت ثبت شدند.");
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err, "ثبت سینما ناموفق بود.")),
+  });
+}

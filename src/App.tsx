@@ -3,6 +3,8 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { HomePage } from "@/pages/HomePage";
 import { LoginPage } from "@/pages/LoginPage";
 import { RegisterPage } from "@/pages/RegisterPage";
+import { CinemaDetailPage } from "@/pages/CinemaDetailPage";
+import { BranchDetailPage } from "@/pages/BranchDetailPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -22,6 +24,8 @@ export default function App() {
         <Route path="/cinemas" element={<PlaceholderPage title="لیست سینماها" />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/cinemas/:id" element={<CinemaDetailPage />} />
+        <Route path="/branches/:id" element={<BranchDetailPage />} />
       </Route>
     </Routes>
   );
