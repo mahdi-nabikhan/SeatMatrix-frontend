@@ -5,6 +5,8 @@ import { LoginPage } from "@/pages/LoginPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { CinemaDetailPage } from "@/pages/CinemaDetailPage";
 import { BranchDetailPage } from "@/pages/BranchDetailPage";
+import { HallDetailPage } from "@/pages/HallDetailPage";
+import { ShowtimeDetailPage } from "@/pages/ShowtimeDetailPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -26,6 +28,8 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/cinemas/:id" element={<CinemaDetailPage />} />
         <Route path="/branches/:id" element={<BranchDetailPage />} />
+        <Route path="/halls/:id" element={<HallDetailPage />} />
+        <Route path="/showtimes/:id" element={<ShowtimeDetailPage />} />
       </Route>
     </Routes>
   );

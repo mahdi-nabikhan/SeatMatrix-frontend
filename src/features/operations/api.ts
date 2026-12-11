@@ -1,26 +1,15 @@
 import { apiClient } from "@/lib/apiClient";
+import { normalizePaginated, type PaginatedResponse } from "@/lib/pagination";
 import { getTenantApiBaseUrl } from "@/lib/tenant";
 import type {
   CinemaBranchDetail,
   CinemaBranchListItem,
+  HallDetail,
   HallItem,
-  PaginatedResponse,
+  ShowtimeListItem,
+  ShowtimeSeat,
+  ShowtimeDetail,
 } from "./types";
-
-function normalizePaginated<T>(data: unknown): PaginatedResponse<T> {
-  if (
-    data &&
-    typeof data === "object" &&
-    "results" in data &&
-    Array.isArray((data as PaginatedResponse<T>).results)
-  ) {
-    return data as PaginatedResponse<T>;
-  }
-  if (Array.isArray(data)) {
-    return { count: data.length, next: null, previous: null, results: data as T[] };
-  }
-  return { count: 0, next: null, previous: null, results: [] };
-}
 
 export const operationApi = {
   listBranches: async (
@@ -34,7 +23,7 @@ export const operationApi = {
     return normalizePaginated<CinemaBranchListItem>(data);
   },
 
-  getBranchDetail: async (
+  branchDetail: async (
     branchId: number | string,
     schemaName?: string | null
   ): Promise<CinemaBranchDetail> => {
@@ -54,5 +43,36 @@ export const operationApi = {
       params: { page },
     });
     return normalizePaginated<HallItem>(data);
+  },
+
+  hallDetail: async (
+    hallId: number | string,
+    schemaName?: string | null
+  ): Promise<HallDetail> => {
+    const { data } = await apiClient.get(`/operations/halls/${hallId}/`, {
+      baseURL: getTenantApiBaseUrl(schemaName),
+    });
+    return data as HallDetail;
+  },
+
+  listHallShowtimes: async (
+    hallId: number | string,
+    schemaName?: string | null,
+    page = 1
+  ): Promise<PaginatedResponse<ShowtimeListItem>> => {
+    const { data } = await apiClient.get("/operations/showtimes/", {
+      baseURL: getTenantApiBaseUrl(schemaName),
+      params: { hall: hallId, page },
+    });
+    return normalizePaginated<ShowtimeListItem>(data);
+  },
+  showtimeDetail: async (
+    showtimeId: number | string,
+    schemaName?: string | null
+  ): Promise<ShowtimeDetail> => {
+    const { data } = await apiClient.get(`/operations/showtimes/${showtimeId}/`, {
+      baseURL: getTenantApiBaseUrl(schemaName),
+    });
+    return data as ShowtimeDetail;
   },
 };

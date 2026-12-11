@@ -55,3 +55,76 @@ export interface HallItem {
   capacity: number;
   is_active: boolean;
 }
+
+export interface HallGalleryImage {
+  id: number;
+  image: string;
+  caption?: string | null;
+  uploaded_at: string;
+}
+
+export interface HallDetail {
+  id: number;
+  branch: CinemaBranchListItem;
+  name: string;
+  hall_type: HallType;
+  hall_type_display: string;
+  image?: string | null;
+  capacity: number;
+  is_active: boolean;
+  gallery_images: HallGalleryImage[];
+}
+
+export interface ShowtimeListItem {
+  id: number;
+  movie: number;
+  movie_title: string;
+  hall: number;
+  hall_name: string;
+  branch_name: string;
+  start_time: string;
+  base_price: string | number;
+}
+
+
+export type ShowtimeSeatStatus = "AVAILABLE" | "RESERVED" | "SOLD";
+
+export interface ShowtimeSeat {
+  id: number;
+  seat: number;
+  row_label: string;
+  seat_number: number;
+  is_vip: boolean;
+  status: ShowtimeSeatStatus;
+  status_display: string;
+}
+
+export interface MovieGalleryImage {
+  id: number;
+  image: string;
+  caption?: string | null;
+  uploaded_at: string;
+}
+
+export interface ShowtimeMovie {
+  id: number;
+  title: string;
+  description: string;
+  genre: string;
+  genre_display: string;
+  duration_minutes: number;
+  poster?: string | null;
+  trailer?: string | null;
+  gallery_images: MovieGalleryImage[];
+}
+
+export interface ShowtimeDetail {
+  id: number;
+  movie: ShowtimeMovie;
+  hall: number;
+  hall_name: string;
+  branch_name: string;
+  start_time: string;
+  base_price: string | number;
+  showtime_seats: ShowtimeSeat[];
+}
