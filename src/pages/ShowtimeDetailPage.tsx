@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Armchair,
   ArrowRight,
@@ -9,12 +9,14 @@ import {
   Crown,
   Film,
   Image as ImageIcon,
+  Loader2,
   Play,
   Ticket,
   X,
 } from "lucide-react";
 import { useShowtimeDetail } from "@/features/operations/hooks";
-import type { ShowtimeSeat } from "@/features/operations/types";
+import { useHoldSeats, useLiveSeatMap } from "@/features/orders/hooks";
+import type { LiveSeat } from "@/features/orders/types";
 
 function formatShowtime(isoDate: string) {
   const date = new Date(isoDate);
@@ -37,17 +39,33 @@ function formatPrice(price: number) {
 
 export function ShowtimeDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+
   const [selectedSeatIds, setSelectedSeatIds] = useState<number[]>([]);
   const [showTrailer, setShowTrailer] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const { data: showtime, isLoading, isError } = useShowtimeDetail(id);
+  const { data: liveMap, isLoading: seatsLoading } = useLiveSeatMap(id);
+  const holdSeatsMutation = useHoldSeats();
+
+  useEffect(() => {
+    if (!liveMap?.seats) return;
+    const myReservedIds = liveMap.seats
+      .filter((s) => s.status === "RESERVED_BY_ME")
+      .map((s) => s.showtime_seat_id);
+
+    if (myReservedIds.length > 0 && selectedSeatIds.length === 0) {
+      setSelectedSeatIds(myReservedIds);
+    }
+  }, [liveMap?.seats]);
 
   const rows = useMemo(() => {
-    if (!showtime?.showtime_seats) return [];
-    const grouped = new Map<string, ShowtimeSeat[]>();
+    if (!liveMap?.seats) return [];
+    const grouped = new Map<string, LiveSeat[]>();
 
-    for (const item of showtime.showtime_seats) {
+    for (const item of liveMap.seats) {
       const list = grouped.get(item.row_label) ?? [];
       list.push(item);
       grouped.set(item.row_label, list);
@@ -59,13 +77,50 @@ export function ShowtimeDetailPage() {
         rowLabel,
         seats: seats.sort((a, b) => a.seat_number - b.seat_number),
       }));
-  }, [showtime?.showtime_seats]);
+  }, [liveMap?.seats]);
 
-  const toggleSeat = (seat: ShowtimeSeat) => {
-    if (seat.status !== "AVAILABLE") return;
-    setSelectedSeatIds((prev) =>
-      prev.includes(seat.id) ? prev.filter((item) => item !== seat.id) : [...prev, seat.id]
-    );
+  const toggleSeat = (seat: LiveSeat) => {
+    if (seat.status !== "AVAILABLE" && seat.status !== "RESERVED_BY_ME") return;
+    setErrorMsg(null);
+
+    setSelectedSeatIds((prev) => {
+      if (prev.includes(seat.showtime_seat_id)) {
+        return prev.filter((item) => item !== seat.showtime_seat_id);
+      }
+      if (prev.length >= 10) {
+        setErrorMsg("حداکثر ۱۰ صندلی در هر سفارش می‌توانید انتخاب کنید.");
+        return prev;
+      }
+      return [...prev, seat.showtime_seat_id];
+    });
+  };
+
+  const handleHoldSeats = async () => {
+    if (!showtime || selectedSeatIds.length === 0) return;
+    setErrorMsg(null);
+
+    try {
+      const res = await holdSeatsMutation.mutateAsync({
+        showtime_id: showtime.id,
+        showtime_seat_ids: selectedSeatIds,
+      });
+
+      navigate("/checkout", {
+        state: {
+          holdData: res,
+          showtimeTitle: showtime.movie.title,
+          hallName: showtime.hall_name,
+          branchName: showtime.branch_name,
+          startTime: showtime.start_time,
+        },
+      });
+    } catch (err: any) {
+      const detail =
+        err?.response?.data?.detail ||
+        (Array.isArray(err?.response?.data) ? err.response.data[0] : null) ||
+        "خطا در رزرو صندلی‌ها. لطفاً دوباره تلاش کنید.";
+      setErrorMsg(String(detail));
+    }
   };
 
   if (isLoading) {
@@ -89,8 +144,9 @@ export function ShowtimeDetailPage() {
 
   const { movie } = showtime;
   const { date, time } = formatShowtime(showtime.start_time);
-  const basePrice = Number(showtime.base_price) || 0;
-  const selectedSeats = showtime.showtime_seats.filter((s) => selectedSeatIds.includes(s.id));
+  const basePrice = Number(liveMap?.base_price ?? showtime.base_price) || 0;
+  const liveSeats = liveMap?.seats ?? [];
+  const selectedSeats = liveSeats.filter((s) => selectedSeatIds.includes(s.showtime_seat_id));
   const totalPrice = selectedSeats.length * basePrice;
 
   return (
@@ -106,14 +162,9 @@ export function ShowtimeDetailPage() {
       {/* Movie & Showtime Header */}
       <div className="rounded-2xl border border-border-subtle bg-bg-surface p-5 sm:p-6">
         <div className="flex flex-col gap-6 md:flex-row">
-          {/* Movie Poster */}
           <div className="h-56 w-40 shrink-0 self-center overflow-hidden rounded-xl border border-border-subtle bg-bg-elevated md:self-start">
             {movie.poster ? (
-              <img
-                src={movie.poster}
-                alt={movie.title}
-                className="h-full w-full object-cover"
-              />
+              <img src={movie.poster} alt={movie.title} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
                 <Film className="h-10 w-10 text-text-secondary/40" />
@@ -121,7 +172,6 @@ export function ShowtimeDetailPage() {
             )}
           </div>
 
-          {/* Movie & Showtime Details */}
           <div className="flex flex-1 flex-col justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -193,7 +243,11 @@ export function ShowtimeDetailPage() {
           <span className="mt-2 inline-block text-xs text-text-secondary">پرده نمایش</span>
         </div>
 
-        {rows.length === 0 ? (
+        {seatsLoading ? (
+          <div className="flex justify-center py-12">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          </div>
+        ) : rows.length === 0 ? (
           <div className="py-12 text-center text-xs text-text-secondary">
             صندلی‌ای برای این سانس تعریف نشده است.
           </div>
@@ -208,8 +262,9 @@ export function ShowtimeDetailPage() {
 
                   <div className="flex items-center gap-2">
                     {seats.map((seat) => {
-                      const isSelected = selectedSeatIds.includes(seat.id);
-                      const isAvailable = seat.status === "AVAILABLE";
+                      const isSelected = selectedSeatIds.includes(seat.showtime_seat_id);
+                      const isSelectable =
+                        seat.status === "AVAILABLE" || seat.status === "RESERVED_BY_ME";
 
                       let seatStyle =
                         "border-border-subtle bg-bg-main text-text-primary hover:border-primary";
@@ -228,9 +283,9 @@ export function ShowtimeDetailPage() {
 
                       return (
                         <button
-                          key={seat.id}
+                          key={seat.showtime_seat_id}
                           type="button"
-                          disabled={!isAvailable}
+                          disabled={!isSelectable}
                           onClick={() => toggleSeat(seat)}
                           title={`ردیف ${seat.row_label} - صندلی ${seat.seat_number}${seat.is_vip ? " (VIP)" : ""}`}
                           className={`relative flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-semibold tabular-nums transition-all ${seatStyle}`}
@@ -274,6 +329,12 @@ export function ShowtimeDetailPage() {
         </div>
       </section>
 
+      {errorMsg && (
+        <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-400">
+          {errorMsg}
+        </div>
+      )}
+
       {/* Selection Summary Bar */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-bg-surface p-5">
         <div>
@@ -289,7 +350,7 @@ export function ShowtimeDetailPage() {
             ) : (
               selectedSeats.map((s) => (
                 <span
-                  key={s.id}
+                  key={s.showtime_seat_id}
                   className="rounded-md bg-primary/15 px-2 py-0.5 text-xs font-bold text-primary tabular-nums"
                 >
                   {s.row_label}
@@ -310,10 +371,12 @@ export function ShowtimeDetailPage() {
 
           <button
             type="button"
-            disabled={selectedSeats.length === 0}
-            className="rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={selectedSeats.length === 0 || holdSeatsMutation.isPending}
+            onClick={handleHoldSeats}
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            ادامه و رزرو بلیط
+            {holdSeatsMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            <span>ادامه و رزرو بلیط</span>
           </button>
         </div>
       </div>

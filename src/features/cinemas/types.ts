@@ -48,3 +48,10 @@ export interface CinemaRegisterPayload {
     };
   };
 }
+
+export interface CinemaRegisterResponse {
+  id: number;
+  name: string;
+  schema_name: string;
+  description?: string | null;
+}

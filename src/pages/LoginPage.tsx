@@ -1,10 +1,26 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Film } from "lucide-react";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { LoginForm } from "@/features/auth/components/LoginForm";
+import { orderApi } from "@/features/orders/api";
+import { getGuestToken } from "@/features/orders/guestToken";
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = (location.state as { from?: string } | null)?.from || "/";
+
+  const handleLoginSuccess = async () => {
+    if (getGuestToken()) {
+      try {
+        await orderApi.claimGuestCart();
+      } catch {
+        // اگر سبد مهمان منقضی شده بود، جلوی ورود کاربر را نمی‌گیرد
+      }
+    }
+
+    navigate(redirectTo, { replace: true });
+  };
 
   return (
     <AuthCard
@@ -20,7 +36,7 @@ export function LoginPage() {
         </>
       }
     >
-      <LoginForm onSuccess={() => navigate("/")} />
+      <LoginForm onSuccess={handleLoginSuccess} />
     </AuthCard>
   );
 }

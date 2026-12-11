@@ -1,8 +1,9 @@
 import { apiClient } from "@/lib/apiClient";
 import type {
   AuthUser,
+  CustomerRegisterPayload,
   EmailLoginPayload,
-  RegisterPayload,
+  ManagerRegisterPayload,
   RequestOtpPayload,
   UsernameLoginPayload,
   VerifyOtpPayload,
@@ -17,8 +18,13 @@ export const authApi = {
     return null;
   },
 
-  register: async (payload: RegisterPayload) => {
-    const { data } = await apiClient.post("/accounts/register/user", payload);
+  registerCustomer: async (payload: CustomerRegisterPayload) => {
+    const { data } = await apiClient.post("/profiles/customer/register/", payload);
+    return data;
+  },
+
+  registerManager: async (payload: ManagerRegisterPayload) => {
+    const { data } = await apiClient.post("/profiles/manager/register/", payload);
     return data;
   },
 

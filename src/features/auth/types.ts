@@ -1,15 +1,8 @@
 export interface AuthUser {
-  email: string;
-  username: string;
-  phone_number?: string;
-}
-
-export interface RegisterPayload {
+  id?: number;
   username: string;
   email: string;
-  phone_number: string;
-  password: string;
-  confirm_password: string;
+  phone_number?: string | null;
 }
 
 export interface EmailLoginPayload {
@@ -29,4 +22,24 @@ export interface RequestOtpPayload {
 export interface VerifyOtpPayload {
   phone_number: string;
   code: string;
+}
+
+export interface RegisterUserFields {
+  username: string;
+  email: string;
+  phone_number: string;
+  password: string;
+  confirm_password: string;
+}
+
+export interface CustomerRegisterPayload {
+  firstname: string;
+  last_name: string;
+  age?: string;
+  user: RegisterUserFields;
+}
+
+export interface ManagerRegisterPayload {
+  bank_iban?: string;
+  user: RegisterUserFields;
 }

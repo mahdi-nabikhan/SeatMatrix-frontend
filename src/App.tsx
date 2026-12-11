@@ -6,8 +6,11 @@ import { RegisterPage } from "@/pages/RegisterPage";
 import { CinemaDetailPage } from "@/pages/CinemaDetailPage";
 import { BranchDetailPage } from "@/pages/BranchDetailPage";
 import { HallDetailPage } from "@/pages/HallDetailPage";
-import { ShowtimeDetailPage } from "@/pages/ShowtimeDetailPage";
-
+import { ShowtimeDetailPage } from "./pages/ShowtimeDetailPage";
+import { CheckoutPage } from "@/pages/CheckoutPage";
+import { OrderDetailPage } from "@/pages/OrderDetailPage";
+import { OrdersPage } from "@/pages/OrdersPage";
+import { ManagerRegisterPage } from "@/pages/ManagerRegisterPage";
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -30,6 +33,10 @@ export default function App() {
         <Route path="/branches/:id" element={<BranchDetailPage />} />
         <Route path="/halls/:id" element={<HallDetailPage />} />
         <Route path="/showtimes/:id" element={<ShowtimeDetailPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/orders/:orderNumber" element={<OrderDetailPage />} />
+        <Route path="/manager/register" element={<ManagerRegisterPage />} />
       </Route>
     </Routes>
   );
