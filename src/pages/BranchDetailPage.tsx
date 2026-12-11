@@ -10,13 +10,22 @@ import {
   Phone,
   Sparkles,
 } from "lucide-react";
+import { Pagination } from "@/components/ui/Pagination";
 import { useBranchDetail, useBranchHalls } from "@/features/operations/hooks";
 
 export function BranchDetailPage() {
   const { id } = useParams();
-  const { data: branch, isLoading, isError } = useBranchDetail(id);
-  const { data: halls, isLoading: hallsLoading } = useBranchHalls(id);
+  const [hallsPage, setHallsPage] = useState(1);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  const { data: branch, isLoading, isError } = useBranchDetail(id);
+  const {
+    data: hallsData,
+    isLoading: hallsLoading,
+    isFetching: hallsFetching,
+  } = useBranchHalls(id, undefined, hallsPage);
+
+  const halls = hallsData?.results ?? [];
 
   if (isLoading) {
     return (
@@ -36,6 +45,19 @@ export function BranchDetailPage() {
       </div>
     );
   }
+
+  const facilitiesList: string[] = Array.isArray(branch.facilities)
+    ? branch.facilities
+    : typeof branch.facilities === "string"
+      ? branch.facilities
+          .split(",")
+          .map((f) => f.trim())
+          .filter(Boolean)
+      : branch.facilities && typeof branch.facilities === "object"
+        ? Object.entries(branch.facilities)
+            .filter(([, value]) => Boolean(value))
+            .map(([key, value]) => (typeof value === "string" ? value : key))
+        : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -94,14 +116,14 @@ export function BranchDetailPage() {
           </div>
 
           {/* Facilities */}
-          {branch.facilities && branch.facilities.length > 0 && (
+          {facilitiesList.length > 0 && (
             <div className="mt-6 border-t border-border-subtle pt-5">
               <div className="mb-3 flex items-center gap-1.5 text-xs font-bold text-text-primary">
                 <Sparkles className="h-4 w-4 text-primary" />
                 <span>امکانات شعبه</span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {branch.facilities.map((facility, idx) => (
+                {facilitiesList.map((facility, idx) => (
                   <span
                     key={idx}
                     className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-bg-main px-3 py-1 text-xs text-text-secondary"
@@ -121,6 +143,11 @@ export function BranchDetailPage() {
         <div className="mb-5 flex items-center gap-2">
           <Armchair className="h-5 w-5 text-primary" />
           <h2 className="text-lg font-extrabold text-text-primary">سالن‌های نمایش</h2>
+          {!hallsLoading && (
+            <span className="rounded-full bg-bg-surface px-2.5 py-0.5 text-xs text-text-secondary tabular-nums">
+              {hallsData?.count ?? 0}
+            </span>
+          )}
         </div>
 
         {hallsLoading ? (
@@ -132,36 +159,54 @@ export function BranchDetailPage() {
               />
             ))}
           </div>
-        ) : !halls || halls.length === 0 ? (
+        ) : halls.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border-subtle bg-bg-surface/60 p-10 text-center text-xs text-text-secondary">
             هنوز سالنی برای این شعبه ثبت نشده است.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {halls.map((hall) => (
-              <div
-                key={hall.id}
-                className="overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface"
-              >
-                {hall.image && (
-                  <div className="aspect-[16/9] overflow-hidden bg-bg-elevated">
-                    <img src={hall.image} alt={hall.name} className="h-full w-full object-cover" />
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {halls.map((hall) => (
+                <Link
+                  key={hall.id}
+                  to={`/halls/${hall.id}`}
+                  className="group block overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface transition-all hover:-translate-y-1 hover:border-primary/50"
+                >
+                  {hall.image && (
+                    <div className="aspect-[16/9] overflow-hidden bg-bg-elevated">
+                      <img
+                        src={hall.image}
+                        alt={hall.name}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                  )}
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-bold text-text-primary transition-colors group-hover:text-primary">
+                        {hall.name}
+                      </h3>
+                      <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+                        {hall.hall_type_display}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs text-text-secondary tabular-nums">
+                      ظرفیت: {hall.capacity} صندلی
+                    </p>
                   </div>
-                )}
-                <div className="p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-text-primary">{hall.name}</h3>
-                    <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
-                      {hall.hall_type_display}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-xs text-text-secondary tabular-nums">
-                    ظرفیت: {hall.capacity} صندلی
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+                </Link>
+              ))}
+            </div>
+
+            <Pagination
+              currentPage={hallsPage}
+              totalCount={hallsData?.count ?? 0}
+              hasNext={Boolean(hallsData?.next)}
+              hasPrevious={Boolean(hallsData?.previous)}
+              onPageChange={setHallsPage}
+              isFetching={hallsFetching}
+            />
+          </>
         )}
       </section>
 

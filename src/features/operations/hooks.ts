@@ -1,13 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { operationApi } from "./api";
 import { operationKeys } from "./keys";
 
-export function useBranches(schemaName?: string | null, enabled = true) {
+export function useBranches(schemaName?: string | null, page = 1, enabled = true) {
   return useQuery({
-    queryKey: operationKeys.branches(schemaName),
-    queryFn: () => operationApi.listBranches(schemaName),
-    enabled,
+    queryKey: operationKeys.branches(schemaName, page),
+    queryFn: () => operationApi.listBranches(schemaName, page),
+    enabled: Boolean(enabled),
     staleTime: 1000 * 60 * 2,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -19,10 +20,11 @@ export function useBranchDetail(branchId?: string, schemaName?: string | null) {
   });
 }
 
-export function useBranchHalls(branchId?: string, schemaName?: string | null) {
+export function useBranchHalls(branchId?: string, schemaName?: string | null, page = 1) {
   return useQuery({
-    queryKey: operationKeys.branchHalls(branchId ?? "", schemaName),
-    queryFn: () => operationApi.listBranchHalls(branchId!, schemaName),
+    queryKey: operationKeys.branchHalls(branchId ?? "", schemaName, page),
+    queryFn: () => operationApi.listBranchHalls(branchId!, schemaName, page),
     enabled: Boolean(branchId),
+    placeholderData: keepPreviousData,
   });
 }
