@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/lib/errors";
 import { cinemaApi } from "./api";
@@ -17,6 +17,15 @@ export function useCinemaDetail(id?: string) {
     queryKey: cinemaKeys.detail(id ?? ""),
     queryFn: () => cinemaApi.detail(id!),
     enabled: Boolean(id),
+  });
+}
+
+export function useBranchMovies(branchId?: string, schemaName?: string | null, page = 1) {
+  return useQuery({
+    queryKey: cinemaKeys.branchMovies(branchId ?? "", schemaName, page),
+    queryFn: () => cinemaApi.listBranchMovies(branchId!, schemaName, page),
+    enabled: Boolean(branchId),
+    placeholderData: keepPreviousData,
   });
 }
 

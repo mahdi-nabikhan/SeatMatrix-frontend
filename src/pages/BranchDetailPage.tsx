@@ -5,17 +5,20 @@ import {
   ArrowRight,
   Building,
   CheckCircle2,
+  Film,
   Image as ImageIcon,
   MapPin,
   Phone,
   Sparkles,
 } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
+import { useBranchMovies } from "@/features/cinemas/hooks";
 import { useBranchDetail, useBranchHalls } from "@/features/operations/hooks";
 
 export function BranchDetailPage() {
   const { id } = useParams();
   const [hallsPage, setHallsPage] = useState(1);
+  const [moviesPage, setMoviesPage] = useState(1);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   const { data: branch, isLoading, isError } = useBranchDetail(id);
@@ -25,7 +28,14 @@ export function BranchDetailPage() {
     isFetching: hallsFetching,
   } = useBranchHalls(id, undefined, hallsPage);
 
+  const {
+    data: moviesData,
+    isLoading: moviesLoading,
+    isFetching: moviesFetching,
+  } = useBranchMovies(id, undefined, moviesPage);
+
   const halls = hallsData?.results ?? [];
+  const movies = moviesData?.results ?? [];
 
   if (isLoading) {
     return (
@@ -137,6 +147,80 @@ export function BranchDetailPage() {
           )}
         </div>
       </div>
+
+      {/* Movies List */}
+      <section className="mt-10">
+        <div className="mb-5 flex items-center gap-2">
+          <Film className="h-5 w-5 text-primary" />
+          <h2 className="text-lg font-extrabold text-text-primary">فیلم‌های در حال اکران</h2>
+          {!moviesLoading && (
+            <span className="rounded-full bg-bg-surface px-2.5 py-0.5 text-xs text-text-secondary tabular-nums">
+              {moviesData?.count ?? 0}
+            </span>
+          )}
+        </div>
+
+        {moviesLoading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-64 animate-pulse rounded-2xl border border-border-subtle bg-bg-surface"
+              />
+            ))}
+          </div>
+        ) : movies.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border-subtle bg-bg-surface/60 p-10 text-center text-xs text-text-secondary">
+            در حال حاضر فیلمی در این شعبه اکران نمی‌شود.
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {movies.map((movie) => (
+                <Link
+                  key={movie.id}
+                  to={`/movies/${movie.id}`}
+                  className="group block overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface transition-all hover:-translate-y-1 hover:border-primary/50"
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-bg-elevated">
+                    {movie.poster ? (
+                      <img
+                        src={movie.poster}
+                        alt={movie.title}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <Film className="h-10 w-10 text-text-secondary/40" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-4">
+                    <h3 className="truncate font-bold text-text-primary transition-colors group-hover:text-primary">
+                      {movie.title}
+                    </h3>
+                    <div className="mt-2 flex items-center justify-between text-xs text-text-secondary">
+                      {movie.genre && <span>{movie.genre}</span>}
+                      {movie.duration_minutes && (
+                        <span className="tabular-nums">{movie.duration_minutes} دقیقه</span>
+                      )}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <Pagination
+              currentPage={moviesPage}
+              totalCount={moviesData?.count ?? 0}
+              hasNext={Boolean(moviesData?.next)}
+              hasPrevious={Boolean(moviesData?.previous)}
+              onPageChange={setMoviesPage}
+              isFetching={moviesFetching}
+            />
+          </>
+        )}
+      </section>
 
       {/* Halls List */}
       <section className="mt-10">

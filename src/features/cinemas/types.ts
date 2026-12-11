@@ -1,3 +1,13 @@
+export interface MovieListItem {
+  id: number;
+  title: string;
+  poster?: string | null;
+  duration_minutes?: number;
+  genre?: string;
+  release_date?: string;
+}
+
+
 export interface CinemaManagerDetail {
   id: number;
   bank_iban: string | null;
