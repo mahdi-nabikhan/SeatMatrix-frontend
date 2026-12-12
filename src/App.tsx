@@ -11,6 +11,7 @@ import { CheckoutPage } from "@/pages/CheckoutPage";
 import { OrderDetailPage } from "@/pages/OrderDetailPage";
 import { OrdersPage } from "@/pages/OrdersPage";
 import { ManagerRegisterPage } from "@/pages/ManagerRegisterPage";
+import { PaymentCallbackPage } from "@/pages/PaymentCallbackPage";
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/orders/:orderNumber" element={<OrderDetailPage />} />
         <Route path="/manager/register" element={<ManagerRegisterPage />} />
+        <Route path="/payment/callback" element={<PaymentCallbackPage />} />
       </Route>
     </Routes>
   );

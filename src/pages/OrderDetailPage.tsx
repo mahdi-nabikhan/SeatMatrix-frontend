@@ -1,6 +1,8 @@
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, Clock, Crown, Ticket, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, CreditCard, Crown, Loader2, Ticket, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { useOrderDetail } from "@/features/orders/hooks";
+import { useRequestPayment } from "@/features/payments/hooks";
 
 function formatPrice(price: number | string) {
   return `${new Intl.NumberFormat("fa-IR").format(Number(price) || 0)} تومان`;
@@ -9,6 +11,7 @@ function formatPrice(price: number | string) {
 export function OrderDetailPage() {
   const { orderNumber } = useParams();
   const { data: order, isLoading, isError } = useOrderDetail(orderNumber);
+  const requestPayment = useRequestPayment();
 
   if (isLoading) {
     return (
@@ -125,6 +128,30 @@ export function OrderDetailPage() {
             ))}
           </div>
         </div>
+
+        {/* Payment Action */}
+        {isPending && (
+          <div className="mt-6 border-t border-border-subtle pt-5">
+            <Button
+              type="button"
+              className="flex w-full items-center justify-center gap-2"
+              disabled={requestPayment.isPending}
+              onClick={() => requestPayment.mutate(order.order_number)}
+            >
+              {requestPayment.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>در حال انتقال به درگاه زرین‌پال...</span>
+                </>
+              ) : (
+                <>
+                  <CreditCard className="h-4 w-4" />
+                  <span>پرداخت آنلاین ({formatPrice(order.final_amount)})</span>
+                </>
+              )}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
