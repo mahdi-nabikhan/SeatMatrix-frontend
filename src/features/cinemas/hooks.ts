@@ -4,11 +4,12 @@ import { getApiErrorMessage } from "@/lib/errors";
 import { cinemaApi } from "./api";
 import { cinemaKeys } from "./keys";
 
-export function useCinemas() {
+export function useCinemas(page = 1) {
   return useQuery({
-    queryKey: cinemaKeys.list(),
-    queryFn: cinemaApi.list,
+    queryKey: cinemaKeys.list(page),
+    queryFn: () => cinemaApi.list(page),
     staleTime: 1000 * 60 * 2,
+    placeholderData: keepPreviousData,
   });
 }
 

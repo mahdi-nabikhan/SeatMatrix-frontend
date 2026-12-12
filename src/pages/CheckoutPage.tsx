@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Clock, Loader2, Tag, Ticket, Trash2 } from "lucide-react";
+import { Clock, Loader2, Ticket, Trash2 } from "lucide-react";
 import { useCart, useCheckout, useReleaseCart } from "@/features/orders/hooks";
 import type { HoldSeatsResponse } from "@/features/orders/types";
+import { promotionApi } from "@/features/promotions/api";
+import { PromoCodeBox } from "@/features/promotions/components/PromoCodeBox";
+import type { PromoPreviewResponse } from "@/features/promotions/types";
 
 interface CheckoutLocationState {
   holdData?: HoldSeatsResponse;
@@ -31,7 +34,8 @@ export function CheckoutPage() {
   const checkoutMutation = useCheckout();
   const releaseCartMutation = useReleaseCart();
 
-  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState("");
+  const [promoPreview, setPromoPreview] = useState<PromoPreviewResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(state?.holdData?.expires_in_seconds ?? 600);
 
@@ -52,11 +56,42 @@ export function CheckoutPage() {
         }
       : null);
 
+  const seatKey = activeCart?.seat_ids.join(",") ?? "";
+
+  // پیش‌نمایش خودکار برای محاسبه مبلغ دقیق و تخفیف‌های خودکار روز هفته
+  useEffect(() => {
+    if (!activeCart || activeCart.seat_ids.length === 0) return;
+
+    let cancelled = false;
+    promotionApi
+      .previewCartPromotion({})
+      .then((data) => {
+        if (!cancelled) {
+          setPromoPreview(data);
+        }
+      })
+      .catch(() => {
+        // در صورت انقضای سبد خرید، خطا هنگام checkout نمایش داده می‌شود
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCart?.showtime_id, seatKey]);
+
+  const handleClearCoupon = () => {
+    setAppliedCoupon("");
+    promotionApi
+      .previewCartPromotion({})
+      .then((data) => setPromoPreview(data))
+      .catch(() => setPromoPreview(null));
+  };
+
   const handleCheckout = async () => {
     setErrorMsg(null);
     try {
       const order = await checkoutMutation.mutateAsync({
-        coupon_code: couponCode.trim() || undefined,
+        coupon_code: appliedCoupon || undefined,
       });
       navigate(`/orders/${order.order_number}`, { replace: true });
     } catch (err: any) {
@@ -102,6 +137,10 @@ export function CheckoutPage() {
     );
   }
 
+  const totalAmount = promoPreview?.total_amount ?? state?.holdData?.estimated_total;
+  const discountAmount = Number(promoPreview?.discount_amount ?? 0);
+  const finalAmount = promoPreview?.final_amount ?? totalAmount;
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <div className="rounded-2xl border border-border-subtle bg-bg-surface p-6">
@@ -145,28 +184,47 @@ export function CheckoutPage() {
               {activeCart.seat_ids.length} صندلی
             </span>
           </div>
-          {state?.holdData?.estimated_total !== undefined && (
-            <div className="flex justify-between border-t border-border-subtle pt-3">
-              <span>مبلغ تخمینی:</span>
-              <span className="text-base font-extrabold text-primary tabular-nums">
-                {formatPrice(state.holdData.estimated_total)}
-              </span>
+
+          {totalAmount !== undefined && (
+            <div className="space-y-2 border-t border-border-subtle pt-3">
+              <div className="flex justify-between">
+                <span>جمع کل:</span>
+                <span className="font-bold text-text-primary tabular-nums">
+                  {formatPrice(totalAmount)}
+                </span>
+              </div>
+
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-400">
+                  <span>
+                    تخفیف{promoPreview?.applied_name ? ` (${promoPreview.applied_name})` : ""}:
+                  </span>
+                  <span className="font-bold tabular-nums">- {formatPrice(discountAmount)}</span>
+                </div>
+              )}
+
+              <div className="flex justify-between pt-1">
+                <span className="font-bold text-text-primary">مبلغ قابل پرداخت:</span>
+                <span className="text-base font-extrabold text-primary tabular-nums">
+                  {formatPrice(finalAmount ?? totalAmount)}
+                </span>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Coupon Input */}
+        {/* Promo Code Box */}
         <div className="mt-6">
-          <label className="mb-2 flex items-center gap-1.5 text-xs font-medium text-text-secondary">
-            <Tag className="h-3.5 w-3.5 text-primary" />
-            <span>کد تخفیف (اختیاری)</span>
-          </label>
-          <input
-            type="text"
-            value={couponCode}
-            onChange={(e) => setCouponCode(e.target.value)}
-            placeholder="مثلاً: WELCOME20"
-            className="w-full rounded-xl border border-border-subtle bg-bg-main px-4 py-2.5 text-sm text-text-primary outline-none focus:border-primary"
+          <PromoCodeBox
+            disabled={checkoutMutation.isPending || secondsLeft === 0}
+            appliedCode={appliedCoupon}
+            preview={promoPreview}
+            onApplied={(code, data) => {
+              setAppliedCoupon(code);
+              setPromoPreview(data);
+              setErrorMsg(null);
+            }}
+            onCleared={handleClearCoupon}
           />
         </div>
 

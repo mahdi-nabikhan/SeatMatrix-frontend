@@ -9,12 +9,9 @@ import type {
 } from "./types";
 
 export const cinemaApi = {
-  list: async (): Promise<CinemaListItem[]> => {
-    const { data } = await apiClient.get("/cinemas/list/");
-
-    if (Array.isArray(data)) return data as CinemaListItem[];
-    if (data && Array.isArray(data.results)) return data.results as CinemaListItem[];
-    return [];
+  list: async (page = 1): Promise<PaginatedResponse<CinemaListItem>> => {
+    const { data } = await apiClient.get("/cinemas/list/", { params: { page } });
+    return normalizePaginated<CinemaListItem>(data);
   },
 
   detail: async (id: number | string): Promise<CinemaDetail> => {
