@@ -35,4 +35,14 @@ export const cinemaApi = {
     });
     return normalizePaginated<MovieListItem>(data);
   },
+
+  listMovies: async (page = 1): Promise<PaginatedResponse<MovieListItem>> => {
+    const { data } = await apiClient.get("/cinemas/movies/", { params: { page } });
+    return normalizePaginated<MovieListItem>(data);
+  },
+
+  getMovieDetail: async (id: number | string): Promise<MovieDetail> => {
+    const { data } = await apiClient.get(`/cinemas/movies/${id}/`);
+    return data as MovieDetail;
+  },
 };

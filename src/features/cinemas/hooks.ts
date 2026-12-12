@@ -42,3 +42,24 @@ export function useRegisterCinema() {
     onError: (err) => toast.error(getApiErrorMessage(err, "ثبت سینما ناموفق بود.")),
   });
 }
+
+
+export function useMovies(page = 1) {
+  return useQuery({
+    queryKey: cinemaKeys.movies(page),
+    queryFn: () => cinemaApi.listMovies(page),
+    staleTime: 1000 * 60 * 2,
+    placeholderData: keepPreviousData,
+  });
+}
+
+
+
+export function useMovieDetail(id?: number | string) {
+  return useQuery({
+    queryKey: cinemaKeys.movieDetail(id ?? ""),
+    queryFn: () => cinemaApi.getMovieDetail(id!),
+    enabled: Boolean(id),
+    staleTime: 1000 * 60 * 5,
+  });
+}

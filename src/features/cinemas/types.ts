@@ -55,3 +55,19 @@ export interface CinemaRegisterResponse {
   schema_name: string;
   description?: string | null;
 }
+
+
+export interface MovieGalleryImage {
+  id: number;
+  image: string;
+  caption?: string | null;
+  uploaded_at?: string;
+}
+
+export interface MovieDetail extends MovieListItem {
+  description?: string;
+  trailer?: string | null;
+  is_active?: boolean;
+  created_at?: string;
+  gallery_images?: MovieGalleryImage[];
+}
