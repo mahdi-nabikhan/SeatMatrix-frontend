@@ -18,6 +18,7 @@ import { MovieDetailPage } from "@/pages/MovieDetailPage";
 import { DashboardBranchesPage } from "@/pages/dashboard/DashboardBranchesPage";
 import { DashboardMoviesPage } from "@/pages/dashboard/DashboardMoviesPage";
 import { DashboardPromotionsPage } from "@/pages/dashboard/DashboardPromotionsPage";
+import { DashboardShowtimesPage } from "@/pages/dashboard/DashboardShowtimesPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="showtimes" element={<PlaceholderPage title="مدیریت سانس‌ها" />} />
           <Route path="promotions" element={<DashboardPromotionsPage />} />
           <Route path="cinema" element={<PlaceholderPage title="تنظیمات سینما" />} />
+          <Route path="showtimes" element={<DashboardShowtimesPage />} />
         </Route>
       </Route>
     </Routes>
