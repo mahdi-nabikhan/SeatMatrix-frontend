@@ -1,12 +1,15 @@
 export interface MovieListItem {
   id: number;
   title: string;
-  poster?: string | null;
   duration_minutes?: number;
+  poster?: string | null;
+  is_active?: boolean;
+  created_by_cinema?: number | null;
+  created_by_cinema_name?: string | null;
+  created_at?: string;
   genre?: string;
-  release_date?: string;
+  genre_display?: string | null;
 }
-
 
 export interface CinemaManagerDetail {
   id: number;
