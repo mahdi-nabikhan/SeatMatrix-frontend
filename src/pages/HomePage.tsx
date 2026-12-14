@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { PortalCinemasSection } from "@/features/cinemas/components/PortalCinemasSection";
 import { CinemaBranchesSection } from "@/features/operations/components/CinemaBranchesSection";
+import { HomeMoviesSection } from "@/features/cinemas/components/HomeMoviesSection";
 import { getPortalUrl, getTenantSubdomain, isTenantDomain } from "@/lib/tenant";
 
 export function HomePage() {
@@ -174,6 +175,7 @@ export function HomePage() {
       </section>
 
       <PortalCinemasSection searchQuery={query} />
+      <HomeMoviesSection />
     </div>
   );
 }
