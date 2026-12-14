@@ -1,10 +1,25 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { Film, LogIn, Menu, Moon, Search, Sun, Ticket, X } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  Film,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  Moon,
+  Search,
+  ShoppingBag,
+  Sun,
+  Ticket,
+  User,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
 import { getTenantSubdomain } from "@/lib/tenant";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/Button";
+import { useAuthUser,useLogout } from "@/features/auth/hooks/hook";
 
 const navItems = [
   { label: "خانه", to: "/" },
@@ -14,8 +29,26 @@ const navItems = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
   const tenant = getTenantSubdomain();
   const { theme, toggleTheme } = useTheme();
+  const { data: user } = useAuthUser();
+  const logout = useLogout();
+
+  const canAccessDashboard = Boolean(
+    tenant && (user?.is_tenant_manager || user?.is_tenant_staff)
+  );
+  const dashboardLabel = user?.is_tenant_manager ? "پنل مدیریت" : "پنل شعبه";
+
+  const handleLogout = () => {
+    logout.mutate(undefined, {
+      onSuccess: () => {
+        toast.success("با موفقیت خارج شدید.");
+        setMobileOpen(false);
+        navigate("/");
+      },
+    });
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-border-subtle/80 bg-bg-main/85 backdrop-blur-md">
@@ -79,12 +112,50 @@ export function Navbar() {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
-          <Link to="/login" className="hidden sm:block">
-            <Button size="sm">
-              <LogIn className="h-4 w-4" />
-              <span>ورود / ثبت‌نام</span>
-            </Button>
-          </Link>
+          {user ? (
+            <div className="hidden sm:flex items-center gap-2">
+              {canAccessDashboard && (
+                <Link to="/dashboard">
+                  <Button size="sm">
+                    <LayoutDashboard className="h-4 w-4" />
+                    <span>{dashboardLabel}</span>
+                  </Button>
+                </Link>
+              )}
+
+              <Link
+                to="/orders"
+                title="سفارش‌های من"
+                className="flex h-9 items-center gap-1.5 rounded-xl border border-border-subtle bg-bg-surface px-3 text-xs font-bold text-text-secondary transition-colors hover:border-primary/50 hover:text-text-primary"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                <span className="hidden lg:inline">سفارش‌ها</span>
+              </Link>
+
+              <span className="hidden lg:inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-bg-surface px-3 py-2 text-xs font-bold text-text-primary">
+                <User className="h-3.5 w-3.5 text-primary" />
+                {user.username || user.email}
+              </span>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={logout.isPending}
+                aria-label="خروج"
+                title="خروج از حساب"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-bg-surface text-text-secondary transition-colors hover:border-red-500/50 hover:text-red-400 cursor-pointer"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="hidden sm:block">
+              <Button size="sm">
+                <LogIn className="h-4 w-4" />
+                <span>ورود / ثبت‌نام</span>
+              </Button>
+            </Link>
+          )}
 
           <button
             type="button"
@@ -119,12 +190,49 @@ export function Navbar() {
                 {item.label}
               </NavLink>
             ))}
-            <Link to="/login" onClick={() => setMobileOpen(false)} className="mt-2">
-              <Button className="w-full">
-                <LogIn className="h-4 w-4" />
-                <span>ورود / ثبت‌نام</span>
-              </Button>
-            </Link>
+
+            {user ? (
+              <div className="mt-2 flex flex-col gap-2 border-t border-border-subtle pt-3">
+                <div className="flex items-center gap-2 px-2 text-xs font-bold text-text-secondary">
+                  <User className="h-3.5 w-3.5 text-primary" />
+                  <span>{user.username || user.email}</span>
+                </div>
+
+                {canAccessDashboard && (
+                  <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
+                    <Button className="w-full">
+                      <LayoutDashboard className="h-4 w-4" />
+                      <span>{dashboardLabel}</span>
+                    </Button>
+                  </Link>
+                )}
+
+                <Link to="/orders" onClick={() => setMobileOpen(false)}>
+                  <Button variant="ghost" className="w-full">
+                    <ShoppingBag className="h-4 w-4" />
+                    <span>سفارش‌های من</span>
+                  </Button>
+                </Link>
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleLogout}
+                  disabled={logout.isPending}
+                  className="w-full text-red-400 hover:bg-red-500/10 hover:text-red-400"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>خروج از حساب</span>
+                </Button>
+              </div>
+            ) : (
+              <Link to="/login" onClick={() => setMobileOpen(false)} className="mt-2">
+                <Button className="w-full">
+                  <LogIn className="h-4 w-4" />
+                  <span>ورود / ثبت‌نام</span>
+                </Button>
+              </Link>
+            )}
           </nav>
         </div>
       )}

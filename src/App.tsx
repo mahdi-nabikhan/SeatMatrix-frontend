@@ -20,6 +20,7 @@ import { DashboardMoviesPage } from "@/pages/dashboard/DashboardMoviesPage";
 import { DashboardPromotionsPage } from "@/pages/dashboard/DashboardPromotionsPage";
 import { DashboardShowtimesPage } from "@/pages/dashboard/DashboardShowtimesPage";
 import { DashboardCinemaPage } from "@/pages/dashboard/DashboardCinemaPage";
+import { CinemasPage } from "@/pages/CinemasPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/manager/register" element={<ManagerRegisterPage />} />
         <Route path="/payment/callback" element={<PaymentCallbackPage />} />
+        <Route path="/cinemas" element={<CinemasPage />} />
 
         <Route path="/dashboard" element={<ManagerDashboardLayout />}>
           <Route index element={<Navigate to="branches" replace />} />

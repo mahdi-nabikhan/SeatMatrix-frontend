@@ -18,6 +18,8 @@ export function useAuthUser() {
     queryKey: authKeys.me,
     queryFn: authApi.checkAuth,
     retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000,
   });
 }
 
