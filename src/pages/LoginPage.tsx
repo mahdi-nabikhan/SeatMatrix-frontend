@@ -32,7 +32,7 @@ export function LoginPage() {
 
     try {
       const user = await queryClient.fetchQuery({
-        queryKey: authKeys.me,
+        queryKey: authKeys.me(),
         queryFn: authApi.checkAuth,
         staleTime: 0,
       });

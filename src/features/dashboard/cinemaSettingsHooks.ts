@@ -51,7 +51,7 @@ export function useUpdateCinema(cinemaId: number) {
     onSuccess: () => {
       toast.success("تنظیمات سینما با موفقیت ذخیره شد.");
       qc.invalidateQueries({ queryKey: dashboardCinemaKeys.detail(cinemaId) });
-      qc.invalidateQueries({ queryKey: authKeys.me });
+      qc.invalidateQueries({ queryKey: authKeys.me() });
       qc.invalidateQueries({ queryKey: ["cinemas"] });
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "خطا در بروزرسانی اطلاعات سینما.")),

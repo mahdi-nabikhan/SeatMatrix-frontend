@@ -5,7 +5,8 @@ import { useCinemas } from "../hooks";
 import { CinemaCard } from "./CinemaCard";
 
 export function CinemaList() {
-  const { data: cinemas, isLoading, isError } = useCinemas();
+  const { data, isLoading, isError } = useCinemas();
+  const cinemas = data?.results ?? [];
 
   if (isLoading) {
     return (
@@ -28,7 +29,7 @@ export function CinemaList() {
     );
   }
 
-  if (!cinemas || cinemas.length === 0) {
+  if (cinemas.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-subtle bg-bg-surface/60 px-6 py-16 text-center">
         <Building2 className="mb-3 h-10 w-10 text-text-secondary/50" />
@@ -36,7 +37,7 @@ export function CinemaList() {
         <p className="mt-1 text-xs text-text-secondary">
           اولین سینمای مجموعه رو همین الان اضافه کن.
         </p>
-        <Link to="/cinemas/register" className="mt-5">
+        <Link to="/manager/register" className="mt-5">
           <Button size="sm">
             <Plus className="h-4 w-4" />
             <span>ثبت سینمای جدید</span>

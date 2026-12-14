@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight, Clock, Film, Images, PlayCircle } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+
 import { useMovieDetail } from "@/features/cinemas/hooks";
 
 export function MovieDetailPage() {

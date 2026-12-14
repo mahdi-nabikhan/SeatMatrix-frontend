@@ -56,15 +56,16 @@ export function BranchDetailPage() {
     );
   }
 
-  const facilitiesList: string[] = Array.isArray(branch.facilities)
-    ? branch.facilities
-    : typeof branch.facilities === "string"
-      ? branch.facilities
+  const rawFacilities: unknown = branch.facilities;
+  const facilitiesList: string[] = Array.isArray(rawFacilities)
+    ? rawFacilities.map((f) => String(f)).filter(Boolean)
+    : typeof rawFacilities === "string"
+      ? rawFacilities
           .split(",")
           .map((f) => f.trim())
           .filter(Boolean)
-      : branch.facilities && typeof branch.facilities === "object"
-        ? Object.entries(branch.facilities)
+      : rawFacilities && typeof rawFacilities === "object"
+        ? Object.entries(rawFacilities as Record<string, unknown>)
             .filter(([, value]) => Boolean(value))
             .map(([key, value]) => (typeof value === "string" ? value : key))
         : [];

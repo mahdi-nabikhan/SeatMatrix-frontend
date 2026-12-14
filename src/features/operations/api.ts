@@ -7,7 +7,7 @@ import type {
   HallDetail,
   HallItem,
   ShowtimeListItem,
-  ShowtimeSeat,
+
   ShowtimeDetail,
 } from "./types";
 
