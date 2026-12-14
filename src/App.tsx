@@ -19,6 +19,7 @@ import { DashboardBranchesPage } from "@/pages/dashboard/DashboardBranchesPage";
 import { DashboardMoviesPage } from "@/pages/dashboard/DashboardMoviesPage";
 import { DashboardPromotionsPage } from "@/pages/dashboard/DashboardPromotionsPage";
 import { DashboardShowtimesPage } from "@/pages/dashboard/DashboardShowtimesPage";
+import { DashboardCinemaPage } from "@/pages/dashboard/DashboardCinemaPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -53,10 +54,9 @@ export default function App() {
           <Route index element={<Navigate to="branches" replace />} />
           <Route path="branches" element={<DashboardBranchesPage />} />
           <Route path="movies" element={<DashboardMoviesPage />} />
-          <Route path="showtimes" element={<PlaceholderPage title="مدیریت سانس‌ها" />} />
-          <Route path="promotions" element={<DashboardPromotionsPage />} />
-          <Route path="cinema" element={<PlaceholderPage title="تنظیمات سینما" />} />
           <Route path="showtimes" element={<DashboardShowtimesPage />} />
+          <Route path="promotions" element={<DashboardPromotionsPage />} />
+          <Route path="cinema" element={<DashboardCinemaPage />} />
         </Route>
       </Route>
     </Routes>
