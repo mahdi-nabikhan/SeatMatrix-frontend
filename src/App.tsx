@@ -16,6 +16,9 @@ import { PaymentCallbackPage } from "@/pages/PaymentCallbackPage";
 import { MoviesPage } from "@/pages/MoviesPage";
 import { MovieDetailPage } from "@/pages/MovieDetailPage";
 import { DashboardBranchesPage } from "@/pages/dashboard/DashboardBranchesPage";
+import { DashboardMoviesPage } from "@/pages/dashboard/DashboardMoviesPage";
+import { DashboardPromotionsPage } from "@/pages/dashboard/DashboardPromotionsPage";
+
 function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -45,13 +48,12 @@ export default function App() {
         <Route path="/manager/register" element={<ManagerRegisterPage />} />
         <Route path="/payment/callback" element={<PaymentCallbackPage />} />
 
-
         <Route path="/dashboard" element={<ManagerDashboardLayout />}>
           <Route index element={<Navigate to="branches" replace />} />
-          <Route path="branches" element={<PlaceholderPage title="مدیریت شعبه‌ها و سالن‌ها" />} />
-          <Route path="movies" element={<PlaceholderPage title="مدیریت فیلم‌ها" />} />
-          <Route path="showtimes" element={<PlaceholderPage title="مدیریت سانس‌ها" />} />
           <Route path="branches" element={<DashboardBranchesPage />} />
+          <Route path="movies" element={<DashboardMoviesPage />} />
+          <Route path="showtimes" element={<PlaceholderPage title="مدیریت سانس‌ها" />} />
+          <Route path="promotions" element={<DashboardPromotionsPage />} />
           <Route path="cinema" element={<PlaceholderPage title="تنظیمات سینما" />} />
         </Route>
       </Route>
