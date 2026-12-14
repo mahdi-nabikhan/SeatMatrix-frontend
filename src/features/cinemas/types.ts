@@ -71,3 +71,44 @@ export interface MovieDetail extends MovieListItem {
   created_at?: string;
   gallery_images?: MovieGalleryImage[];
 }
+
+
+
+
+export const MOVIE_GENRES = [
+  { value: "", label: "همه ژانرها" },
+  { value: "ACTION", label: "اکشن" },
+  { value: "DRAMA", label: "درام" },
+  { value: "COMEDY", label: "کمدی" },
+  { value: "SCI_FI", label: "علمی‌تخیلی" },
+  { value: "THRILLER", label: "هیجان‌انگیز" },
+  { value: "HORROR", label: "ترسناک" },
+  { value: "ANIMATION", label: "انیمیشن" },
+  { value: "OTHER", label: "سایر" },
+] as const;
+
+export interface MovieSearchParams {
+  q?: string;
+  genre?: string;
+  min_duration?: number;
+  max_duration?: number;
+  only_showing?: boolean;
+}
+
+export interface MovieSearchResponse {
+  engine: string;
+  count: number;
+  results: MovieListItem[];
+}
+
+export interface AIMovieAssistantPayload {
+  prompt: string;
+  limit?: number;
+}
+
+export interface AIMovieAssistantResponse {
+  provider: string;
+  answer: string;
+  count: number;
+  recommended_movies: MovieListItem[];
+}

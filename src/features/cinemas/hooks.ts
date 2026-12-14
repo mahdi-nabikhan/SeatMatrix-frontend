@@ -4,15 +4,34 @@ import { getApiErrorMessage } from "@/lib/errors";
 import { cinemaApi } from "./api";
 import { cinemaKeys } from "./keys";
 
-export function useCinemas(page = 1) {
+import type { AIMovieAssistantPayload, MovieSearchParams } from "./types";
+
+export function useCinemas(page = 1, search = "") {
   return useQuery({
-    queryKey: cinemaKeys.list(page),
-    queryFn: () => cinemaApi.list(page),
+    queryKey: cinemaKeys.list(page, search),
+    queryFn: () => cinemaApi.list(page, search),
     staleTime: 1000 * 60 * 2,
     placeholderData: keepPreviousData,
   });
 }
 
+export function useSearchMovies(params: MovieSearchParams) {
+  return useQuery({
+    queryKey: cinemaKeys.movieSearch(params),
+    queryFn: () => cinemaApi.searchMovies(params),
+    placeholderData: keepPreviousData,
+    staleTime: 1000 * 30,
+  });
+}
+
+export function useAIMovieAssistant() {
+  return useMutation({
+    mutationFn: (payload: AIMovieAssistantPayload) => cinemaApi.askMovieAssistant(payload),
+    onError: (err) => {
+      toast.error(getApiErrorMessage(err, "خطا در ارتباط با دستیار هوش مصنوعی."));
+    },
+  });
+}
 export function useCinemaDetail(id?: string) {
   return useQuery({
     queryKey: cinemaKeys.detail(id ?? ""),
