@@ -8,6 +8,7 @@ import {
   Percent,
   Settings,
   ShieldAlert,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useAuthUser } from "@/features/auth/hooks/hook";
@@ -16,6 +17,7 @@ import { getTenantSubdomain, isTenantDomain } from "@/lib/tenant";
 interface NavItem {
   to: string;
   label: string;
+  staffLabel?: string;
   icon: typeof Building2;
   managerOnly?: boolean;
 }
@@ -24,6 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/dashboard/branches", label: "شعبه‌ها و سالن‌ها", icon: Building2 },
   { to: "/dashboard/movies", label: "مدیریت فیلم‌ها", icon: Film },
   { to: "/dashboard/showtimes", label: "مدیریت سانس‌ها", icon: CalendarClock },
+  { to: "/dashboard/staff", label: "ادمین‌ها", staffLabel: "پروفایل من", icon: Users },
   { to: "/dashboard/promotions", label: "تخفیف‌ها و کوپن‌ها", icon: Percent, managerOnly: true },
   { to: "/dashboard/cinema", label: "تنظیمات سینما", icon: Settings, managerOnly: true },
 ];
@@ -132,7 +135,7 @@ export function ManagerDashboardLayout() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <aside className="lg:col-span-3">
           <nav className="flex flex-row gap-2 overflow-x-auto rounded-2xl border border-border-subtle bg-bg-surface p-2 lg:flex-col">
-            {visibleNavItems.map(({ to, label, icon: Icon }) => (
+            {visibleNavItems.map(({ to, label, staffLabel, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -145,7 +148,7 @@ export function ManagerDashboardLayout() {
                 }
               >
                 <Icon className="h-4 w-4" />
-                <span>{label}</span>
+                <span>{isManager ? label : (staffLabel ?? label)}</span>
               </NavLink>
             ))}
           </nav>

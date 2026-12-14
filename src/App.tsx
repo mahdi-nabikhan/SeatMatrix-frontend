@@ -15,21 +15,13 @@ import { ManagerRegisterPage } from "@/pages/ManagerRegisterPage";
 import { PaymentCallbackPage } from "@/pages/PaymentCallbackPage";
 import { MoviesPage } from "@/pages/MoviesPage";
 import { MovieDetailPage } from "@/pages/MovieDetailPage";
+import { CinemasPage } from "@/pages/CinemasPage";
 import { DashboardBranchesPage } from "@/pages/dashboard/DashboardBranchesPage";
 import { DashboardMoviesPage } from "@/pages/dashboard/DashboardMoviesPage";
-import { DashboardPromotionsPage } from "@/pages/dashboard/DashboardPromotionsPage";
 import { DashboardShowtimesPage } from "@/pages/dashboard/DashboardShowtimesPage";
+import { DashboardStaffPage } from "@/pages/dashboard/DashboardStaffPage";
+import { DashboardPromotionsPage } from "@/pages/dashboard/DashboardPromotionsPage";
 import { DashboardCinemaPage } from "@/pages/dashboard/DashboardCinemaPage";
-import { CinemasPage } from "@/pages/CinemasPage";
-
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold text-text-primary">{title}</h1>
-      <p className="mt-2 text-sm text-text-secondary">در مرحله بعد پیاده‌سازی می‌شود.</p>
-    </div>
-  );
-}
 
 export default function App() {
   return (
@@ -38,7 +30,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/movies" element={<MoviesPage />} />
         <Route path="/movies/:movieId" element={<MovieDetailPage />} />
-        <Route path="/cinemas" element={<PlaceholderPage title="لیست سینماها" />} />
+        <Route path="/cinemas" element={<CinemasPage />} />
         <Route path="/cinemas/:id" element={<CinemaDetailPage />} />
         <Route path="/branches/:id" element={<BranchDetailPage />} />
         <Route path="/halls/:id" element={<HallDetailPage />} />
@@ -50,13 +42,13 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/manager/register" element={<ManagerRegisterPage />} />
         <Route path="/payment/callback" element={<PaymentCallbackPage />} />
-        <Route path="/cinemas" element={<CinemasPage />} />
 
         <Route path="/dashboard" element={<ManagerDashboardLayout />}>
           <Route index element={<Navigate to="branches" replace />} />
           <Route path="branches" element={<DashboardBranchesPage />} />
           <Route path="movies" element={<DashboardMoviesPage />} />
           <Route path="showtimes" element={<DashboardShowtimesPage />} />
+          <Route path="staff" element={<DashboardStaffPage />} />
           <Route path="promotions" element={<DashboardPromotionsPage />} />
           <Route path="cinema" element={<DashboardCinemaPage />} />
         </Route>
