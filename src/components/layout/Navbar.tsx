@@ -19,7 +19,7 @@ import { getTenantSubdomain } from "@/lib/tenant";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/Button";
-import { useAuthUser,useLogout } from "@/features/auth/hooks/hook";
+import { useAuthUser, useLogout } from "@/features/auth/hooks/hook";
 
 const navItems = [
   { label: "خانه", to: "/" },
@@ -132,10 +132,14 @@ export function Navbar() {
                 <span className="hidden lg:inline">سفارش‌ها</span>
               </Link>
 
-              <span className="hidden lg:inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-bg-surface px-3 py-2 text-xs font-bold text-text-primary">
+              <Link
+                to="/profile"
+                title="پنل کاربری و پروفایل"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border-subtle bg-bg-surface px-3 text-xs font-bold text-text-primary transition-colors hover:border-primary/50"
+              >
                 <User className="h-3.5 w-3.5 text-primary" />
-                {user.username || user.email}
-              </span>
+                <span className="hidden md:inline">{user.username || user.email}</span>
+              </Link>
 
               <button
                 type="button"
@@ -193,10 +197,14 @@ export function Navbar() {
 
             {user ? (
               <div className="mt-2 flex flex-col gap-2 border-t border-border-subtle pt-3">
-                <div className="flex items-center gap-2 px-2 text-xs font-bold text-text-secondary">
+                <Link
+                  to="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-bold text-text-primary hover:bg-bg-main"
+                >
                   <User className="h-3.5 w-3.5 text-primary" />
-                  <span>{user.username || user.email}</span>
-                </div>
+                  <span>{user.username || user.email} (پنل کاربری)</span>
+                </Link>
 
                 {canAccessDashboard && (
                   <Link to="/dashboard" onClick={() => setMobileOpen(false)}>

@@ -16,6 +16,7 @@ import { PaymentCallbackPage } from "@/pages/PaymentCallbackPage";
 import { MoviesPage } from "@/pages/MoviesPage";
 import { MovieDetailPage } from "@/pages/MovieDetailPage";
 import { CinemasPage } from "@/pages/CinemasPage";
+import { CustomerPanelPage } from "@/pages/customer/CustomerPanelPage";
 import { DashboardBranchesPage } from "@/pages/dashboard/DashboardBranchesPage";
 import { DashboardMoviesPage } from "@/pages/dashboard/DashboardMoviesPage";
 import { DashboardShowtimesPage } from "@/pages/dashboard/DashboardShowtimesPage";
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/orders/:orderNumber" element={<OrderDetailPage />} />
+        <Route path="/profile" element={<CustomerPanelPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/manager/register" element={<ManagerRegisterPage />} />
