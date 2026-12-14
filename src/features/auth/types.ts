@@ -1,9 +1,4 @@
-export interface AuthUser {
-  id?: number;
-  username: string;
-  email: string;
-  phone_number?: string | null;
-}
+
 
 export interface EmailLoginPayload {
   email: string;
@@ -42,4 +37,23 @@ export interface CustomerRegisterPayload {
 export interface ManagerRegisterPayload {
   bank_iban?: string;
   user: RegisterUserFields;
+}
+
+
+export interface TenantInfo {
+  id: number;
+  name: string;
+  schema_name: string;
+}
+
+export interface AuthUser {
+  id?: number;
+  username?: string;
+  email?: string;
+  phone_number?: string;
+  role?: "superuser" | "manager" | "staff" | "customer";
+  is_tenant_manager?: boolean;
+  is_tenant_staff?: boolean;
+  managed_branch_ids?: number[];
+  tenant?: TenantInfo | null;
 }

@@ -48,11 +48,12 @@ export default function App() {
 
 
         <Route path="/dashboard" element={<ManagerDashboardLayout />}>
-          <Route index element={<Navigate to="promotions" replace />} />
-          <Route path="promotions" element={<DashboardPromotionsPage />} />
+          <Route index element={<Navigate to="branches" replace />} />
           <Route path="branches" element={<PlaceholderPage title="مدیریت شعبه‌ها و سالن‌ها" />} />
           <Route path="movies" element={<PlaceholderPage title="مدیریت فیلم‌ها" />} />
           <Route path="showtimes" element={<PlaceholderPage title="مدیریت سانس‌ها" />} />
+          <Route path="promotions" element={<DashboardPromotionsPage />} />
+          <Route path="cinema" element={<PlaceholderPage title="تنظیمات سینما" />} />
         </Route>
       </Route>
     </Routes>

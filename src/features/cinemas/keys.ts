@@ -1,3 +1,6 @@
+import type { MovieSearchParams } from "./types";
+
+
 export const cinemaKeys = {
   all: ["cinemas"] as const,
   list: (page = 1, search = "") => [...cinemaKeys.all, "list", page, search] as const,
