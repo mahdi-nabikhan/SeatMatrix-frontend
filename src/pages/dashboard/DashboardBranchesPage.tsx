@@ -4,6 +4,7 @@ import {
   Building2,
   Crown,
   DoorOpen,
+  ImagePlus,
   Loader2,
   MapPin,
   Pencil,
@@ -12,10 +13,11 @@ import {
   Trash2,
   UserPlus,
   Users,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { useAuthUser } from "@/features/auth/hooks/hook"; 
+import { useAuthUser } from "@/features/auth/hooks/hook";
 import {
   HALL_TYPES,
   type DashboardBranch,
@@ -235,6 +237,18 @@ function CreateBranchForm({ onSuccess }: { onSuccess: () => void }) {
   const [fullAddress, setFullAddress] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [facilitiesRaw, setFacilitiesRaw] = useState("");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!coverFile) {
+      setCoverPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(coverFile);
+    setCoverPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [coverFile]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -249,6 +263,7 @@ function CreateBranchForm({ onSuccess }: { onSuccess: () => void }) {
         branch_name: branchName.trim(),
         phone_number: phoneNumber.trim() || undefined,
         facilities,
+        cover_image: coverFile,
         address: {
           province: province.trim(),
           city: city.trim(),
@@ -265,6 +280,7 @@ function CreateBranchForm({ onSuccess }: { onSuccess: () => void }) {
           setFullAddress("");
           setPostalCode("");
           setFacilitiesRaw("");
+          setCoverFile(null);
           onSuccess();
         },
       }
@@ -320,7 +336,38 @@ function CreateBranchForm({ onSuccess }: { onSuccess: () => void }) {
           <label className="mb-1 block text-xs text-text-secondary">آدرس کامل *</label>
           <Input required value={fullAddress} onChange={(e) => setFullAddress(e.target.value)} />
         </div>
+
+        {/* Cover Image Upload */}
+        <div className="sm:col-span-2 lg:col-span-3">
+          <label className="mb-1.5 block text-xs text-text-secondary">تصویر کاور شعبه (اختیاری)</label>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border-subtle bg-bg-main px-4 py-2.5 text-xs font-bold text-text-secondary transition-colors hover:border-primary hover:text-primary">
+              <ImagePlus className="h-4 w-4" />
+              <span>{coverFile ? coverFile.name : "انتخاب تصویر شعبه"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
+
+            {coverPreview && (
+              <div className="relative h-14 w-24 overflow-hidden rounded-xl border border-border-subtle">
+                <img src={coverPreview} alt="پیش‌نمایش" className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setCoverFile(null)}
+                  className="absolute left-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white hover:bg-red-500"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
+
       <div className="mt-4 flex justify-end">
         <Button type="submit" disabled={createBranch.isPending}>
           {createBranch.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -345,22 +392,43 @@ function BranchSettingsSection({
 
   const [branchName, setBranchName] = useState(branch.branch_name);
   const [phoneNumber, setPhoneNumber] = useState(branch.phone_number ?? "");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
 
   useEffect(() => {
     setBranchName(branch.branch_name);
     setPhoneNumber(branch.phone_number ?? "");
+    setCoverFile(null);
   }, [branch]);
+
+  useEffect(() => {
+    if (!coverFile) {
+      setCoverPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(coverFile);
+    setCoverPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [coverFile]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    updateBranch.mutate({
-      id: branch.id,
-      payload: {
-        branch_name: branchName.trim(),
-        phone_number: phoneNumber.trim(),
+    updateBranch.mutate(
+      {
+        id: branch.id,
+        payload: {
+          branch_name: branchName.trim(),
+          phone_number: phoneNumber.trim(),
+          cover_image: coverFile,
+        },
       },
-    });
+      {
+        onSuccess: () => setCoverFile(null),
+      }
+    );
   };
+
+  const displayImage = coverPreview ?? branch.cover_image ?? null;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -372,6 +440,41 @@ function BranchSettingsSection({
         <div>
           <label className="mb-1 block text-xs text-text-secondary">شماره تماس</label>
           <Input dir="ltr" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+        </div>
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-xs text-text-secondary">تصویر کاور شعبه</label>
+        <div className="flex flex-wrap items-center gap-4">
+          {displayImage && (
+            <div className="relative h-20 w-36 overflow-hidden rounded-xl border border-border-subtle bg-bg-main">
+              <img
+                src={displayImage}
+                alt={branch.branch_name}
+                className="h-full w-full object-cover"
+              />
+              {coverFile && (
+                <button
+                  type="button"
+                  onClick={() => setCoverFile(null)}
+                  className="absolute left-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white hover:bg-red-500"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          )}
+
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border-subtle bg-bg-main px-4 py-2.5 text-xs font-bold text-text-secondary transition-colors hover:border-primary hover:text-primary">
+            <ImagePlus className="h-4 w-4" />
+            <span>{coverFile ? coverFile.name : "تغییر / آپلود تصویر کاور"}</span>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
         </div>
       </div>
 
@@ -416,11 +519,23 @@ function BranchHallsSection({ branchId }: { branchId: number }) {
   const [name, setName] = useState("");
   const [hallType, setHallType] = useState<HallType>("STANDARD");
   const [capacity, setCapacity] = useState("60");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [selectedHall, setSelectedHall] = useState<DashboardHall | null>(null);
 
   useEffect(() => {
     setSelectedHall(null);
   }, [branchId]);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   const handleCreateHall = (e: FormEvent) => {
     e.preventDefault();
@@ -431,12 +546,14 @@ function BranchHallsSection({ branchId }: { branchId: number }) {
         hall_type: hallType,
         capacity: Number(capacity) || 50,
         is_active: true,
+        image: imageFile,
       },
       {
         onSuccess: () => {
           setName("");
           setHallType("STANDARD");
           setCapacity("60");
+          setImageFile(null);
         },
       }
     );
@@ -447,9 +564,9 @@ function BranchHallsSection({ branchId }: { branchId: number }) {
       {/* Add Hall Form */}
       <form
         onSubmit={handleCreateHall}
-        className="rounded-xl border border-border-subtle bg-bg-main p-4"
+        className="space-y-3 rounded-xl border border-border-subtle bg-bg-main p-4"
       >
-        <p className="mb-3 text-xs font-bold text-text-primary">افزودن سالن جدید به این شعبه</p>
+        <p className="text-xs font-bold text-text-primary">افزودن سالن جدید به این شعبه</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <Input
             required
@@ -485,6 +602,33 @@ function BranchHallsSection({ branchId }: { branchId: number }) {
             <span>افزودن سالن</span>
           </Button>
         </div>
+
+        {/* Hall Image Upload */}
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border-subtle bg-bg-surface px-3.5 py-2 text-xs font-bold text-text-secondary transition-colors hover:border-primary hover:text-primary">
+            <ImagePlus className="h-4 w-4" />
+            <span>{imageFile ? imageFile.name : "تصویر سالن (اختیاری)"}</span>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
+
+          {imagePreview && (
+            <div className="relative h-12 w-20 overflow-hidden rounded-lg border border-border-subtle">
+              <img src={imagePreview} alt="پیش‌نمایش سالن" className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => setImageFile(null)}
+                className="absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-black/70 text-white hover:bg-red-500"
+              >
+                <X className="h-2.5 w-2.5" />
+              </button>
+            </div>
+          )}
+        </div>
       </form>
 
       {/* Halls List */}
@@ -507,28 +651,65 @@ function BranchHallsSection({ branchId }: { branchId: number }) {
                 className="rounded-xl border border-border-subtle bg-bg-main p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-text-primary">{hall.name}</span>
-                      <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">
-                        {hall.hall_type_display ?? hall.hall_type}
-                      </span>
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                          hall.is_active
-                            ? "bg-emerald-500/15 text-emerald-400"
-                            : "bg-zinc-500/20 text-text-secondary"
-                        }`}
-                      >
-                        {hall.is_active ? "فعال" : "غیرفعال"}
-                      </span>
+                  <div className="flex items-center gap-3">
+                    {hall.image ? (
+                      <img
+                        src={hall.image}
+                        alt={hall.name}
+                        className="h-12 w-16 shrink-0 rounded-lg border border-border-subtle object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-bg-surface text-text-secondary/40">
+                        <DoorOpen className="h-5 w-5" />
+                      </div>
+                    )}
+
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-text-primary">{hall.name}</span>
+                        <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">
+                          {hall.hall_type_display ?? hall.hall_type}
+                        </span>
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                            hall.is_active
+                              ? "bg-emerald-500/15 text-emerald-400"
+                              : "bg-zinc-500/20 text-text-secondary"
+                          }`}
+                        >
+                          {hall.is_active ? "فعال" : "غیرفعال"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-text-secondary tabular-nums">
+                        ظرفیت: {hall.capacity} صندلی
+                      </p>
                     </div>
-                    <p className="text-xs text-text-secondary tabular-nums">
-                      ظرفیت: {hall.capacity} صندلی
-                    </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    <label
+                      title="تغییر تصویر سالن"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-border-subtle bg-bg-surface px-3 text-xs font-bold text-text-secondary transition-colors hover:border-primary hover:text-primary"
+                    >
+                      <ImagePlus className="h-3.5 w-3.5" />
+                      <span>{hall.image ? "تغییر عکس" : "افزودن عکس"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={updateHall.isPending}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          updateHall.mutate({
+                            hallId: hall.id,
+                            payload: { image: file },
+                          });
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+
                     <Button
                       type="button"
                       size="sm"

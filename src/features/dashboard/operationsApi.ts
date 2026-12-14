@@ -24,6 +24,7 @@ export interface CreateBranchPayload {
   branch_name: string;
   phone_number?: string;
   facilities?: string[];
+  cover_image?: File | null;
   address: {
     province: string;
     city: string;
@@ -36,6 +37,7 @@ export interface UpdateBranchPayload {
   branch_name?: string;
   phone_number?: string;
   facilities?: string[];
+  cover_image?: File | null;
   is_active?: boolean;
 }
 
@@ -55,6 +57,7 @@ export interface CreateHallPayload {
   hall_type: HallType;
   capacity: number;
   is_active?: boolean;
+  image?: File | null;
 }
 
 export interface UpdateHallPayload {
@@ -62,6 +65,7 @@ export interface UpdateHallPayload {
   hall_type?: HallType;
   capacity?: number;
   is_active?: boolean;
+  image?: File | null;
 }
 
 export interface DashboardSeat {
@@ -104,7 +108,12 @@ export interface RegisterBranchAdminPayload {
 
 function extractList<T>(data: unknown): T[] {
   if (Array.isArray(data)) return data as T[];
-  if (data && typeof data === "object" && "results" in data && Array.isArray((data as { results: unknown }).results)) {
+  if (
+    data &&
+    typeof data === "object" &&
+    "results" in data &&
+    Array.isArray((data as { results: unknown }).results)
+  ) {
     return (data as { results: T[] }).results;
   }
   return [];
@@ -118,12 +127,47 @@ export const dashboardOperationsApi = {
   },
 
   createBranch: async (payload: CreateBranchPayload) => {
-    const { data } = await apiClient.post("/operations/branches/register/", payload);
-    return data;
+    const { cover_image, ...jsonPayload } = payload;
+    const { data: created } = await apiClient.post("/operations/branches/register/", jsonPayload);
+
+    if (cover_image && created?.id) {
+      const formData = new FormData();
+      formData.append("cover_image", cover_image);
+      const { data: updated } = await apiClient.patch(
+        `/operations/branches/${created.id}/manage/`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+      return updated;
+    }
+
+    return created;
   },
 
   updateBranch: async (id: number, payload: UpdateBranchPayload) => {
-    const { data } = await apiClient.patch(`/operations/branches/${id}/manage/`, payload);
+    if (payload.cover_image) {
+      const formData = new FormData();
+      if (payload.branch_name !== undefined) formData.append("branch_name", payload.branch_name);
+      if (payload.phone_number !== undefined) formData.append("phone_number", payload.phone_number);
+      if (payload.is_active !== undefined) formData.append("is_active", String(payload.is_active));
+      if (payload.facilities !== undefined) {
+        formData.append("facilities", JSON.stringify(payload.facilities));
+      }
+      formData.append("cover_image", payload.cover_image);
+
+      const { data } = await apiClient.patch(`/operations/branches/${id}/manage/`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      return data;
+    }
+
+    const jsonPayload: Record<string, unknown> = {};
+    if (payload.branch_name !== undefined) jsonPayload.branch_name = payload.branch_name;
+    if (payload.phone_number !== undefined) jsonPayload.phone_number = payload.phone_number;
+    if (payload.facilities !== undefined) jsonPayload.facilities = payload.facilities;
+    if (payload.is_active !== undefined) jsonPayload.is_active = payload.is_active;
+
+    const { data } = await apiClient.patch(`/operations/branches/${id}/manage/`, jsonPayload);
     return data;
   },
 
@@ -139,7 +183,10 @@ export const dashboardOperationsApi = {
   },
 
   registerBranchAdmin: async (branchId: number, payload: RegisterBranchAdminPayload) => {
-    const { data } = await apiClient.post(`/operations/branches/${branchId}/admins/register/`, payload);
+    const { data } = await apiClient.post(
+      `/operations/branches/${branchId}/admins/register/`,
+      payload
+    );
     return data;
   },
 
@@ -154,12 +201,53 @@ export const dashboardOperationsApi = {
   },
 
   createHall: async (branchId: number, payload: CreateHallPayload): Promise<DashboardHall> => {
-    const { data } = await apiClient.post(`/operations/branches/${branchId}/halls/`, payload);
+    if (payload.image) {
+      const formData = new FormData();
+      formData.append("name", payload.name);
+      formData.append("hall_type", payload.hall_type);
+      formData.append("capacity", String(payload.capacity));
+      if (payload.is_active !== undefined) {
+        formData.append("is_active", String(payload.is_active));
+      }
+      formData.append("image", payload.image);
+
+      const { data } = await apiClient.post(`/operations/branches/${branchId}/halls/`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      return data as DashboardHall;
+    }
+
+    const { data } = await apiClient.post(`/operations/branches/${branchId}/halls/`, {
+      name: payload.name,
+      hall_type: payload.hall_type,
+      capacity: payload.capacity,
+      is_active: payload.is_active,
+    });
     return data as DashboardHall;
   },
 
   updateHall: async (hallId: number, payload: UpdateHallPayload) => {
-    const { data } = await apiClient.patch(`/operations/halls/${hallId}/manage/`, payload);
+    if (payload.image) {
+      const formData = new FormData();
+      if (payload.name !== undefined) formData.append("name", payload.name);
+      if (payload.hall_type !== undefined) formData.append("hall_type", payload.hall_type);
+      if (payload.capacity !== undefined) formData.append("capacity", String(payload.capacity));
+      if (payload.is_active !== undefined) formData.append("is_active", String(payload.is_active));
+      formData.append("image", payload.image);
+
+      const { data } = await apiClient.patch(`/operations/halls/${hallId}/manage/`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      return data;
+    }
+
+    const jsonPayload: Record<string, unknown> = {};
+    if (payload.name !== undefined) jsonPayload.name = payload.name;
+    if (payload.hall_type !== undefined) jsonPayload.hall_type = payload.hall_type;
+    if (payload.capacity !== undefined) jsonPayload.capacity = payload.capacity;
+    if (payload.is_active !== undefined) jsonPayload.is_active = payload.is_active;
+
+    const { data } = await apiClient.patch(`/operations/halls/${hallId}/manage/`, jsonPayload);
     return data;
   },
 
@@ -181,7 +269,10 @@ export const dashboardOperationsApi = {
     return data;
   },
 
-  updateSeat: async (seatId: number, payload: Partial<Pick<DashboardSeat, "row_label" | "seat_number" | "is_vip">>) => {
+  updateSeat: async (
+    seatId: number,
+    payload: Partial<Pick<DashboardSeat, "row_label" | "seat_number" | "is_vip">>
+  ) => {
     const { data } = await apiClient.patch(`/operations/seats/${seatId}/manage/`, payload);
     return data;
   },
